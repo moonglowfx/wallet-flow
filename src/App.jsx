@@ -38,7 +38,8 @@ const PRIVATE_KEY_PREFIXES = ['wf_saved_state_', 'wf_prisma_settings_'];
 const FOCUS_SYNC_MIN_INTERVAL_MS = 10000;
 const TOAST_DURATION_MS = 3200;
 
-const asArray = (value) => (Array.isArray(value) ? value : []);
+// Descarta entradas que no sean objetos: una caché local dañada (null, números…) no debe tumbar la app entera.
+const asArray = (value) => (Array.isArray(value) ? value.filter((item) => item && typeof item === 'object') : []);
 
 /** Cookie-pista emitida por el servidor junto con la sesión: existe aunque el navegador borre localStorage. */
 const hasSessionHint = () => typeof document !== 'undefined' && /(?:^|;\s*)wf_auth=1/.test(document.cookie);

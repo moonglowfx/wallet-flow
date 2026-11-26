@@ -124,7 +124,20 @@ npm run db:restore
 
 # 7. Compilar para producción
 npm run build
+
+# 8. Probar sin tocar datos reales (base SQLite aislada wallet_flow_dev.db, puerto 5191)
+npm run dev:local
+
+# 9. Regenerar las pantallas de arranque de iOS (public/splash/*.png)
+npm run splash
 ```
+
+### Pantalla de arranque (sin pantalla blanca)
+
+- `index.html` pinta una pantalla oscura con el logo al instante (antes de descargar el JS) y fija `color-scheme: dark`.
+- Las imágenes `apple-touch-startup-image` (`public/splash/`) evitan el fondo blanco del iPhone al abrir la app instalada. Si añades un iPhone nuevo, agrega su tamaño en `scripts/generate-splash.mjs` y pega las nuevas etiquetas `<link>` en `index.html`.
+- Si el JS no carga o tarda más de 10 s, la misma pantalla muestra un aviso y el botón **Reintentar**; si un componente falla, `ErrorBoundary` ofrece **Reintentar / Recargar** en lugar de dejar la pantalla en blanco.
+- Informe de QA: `docs/qa/anonymous-2026-11-26/` (sonda de API reproducible: `node docs/qa/anonymous-2026-11-26/scripts/probe.mjs`, solo contra localhost).
 
 ---
 
