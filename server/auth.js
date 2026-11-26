@@ -73,6 +73,23 @@ export async function startSession(req, res, user) {
   ]);
 }
 
+/**
+ * Revoca el token de ESTA sesión (por su jti) para que una cookie copiada antes del logout deje de valer.
+ * Solo afecta a este dispositivo; las demás sesiones siguen. Las revocaciones caducadas se purgan aquí mismo.
+ */
+export async function revokeSession(req) {
+  const claims = verifySessionToken(readCookie(req, SESSION_COOKIE), await getSessionSecret());
+  if (!claims?.jti) return;
+  await db.execute({
+    sql: 'INSERT OR IGNORE INTO app_state (key, value) VALUES (?, ?)',
+    args: [`revoked:${claims.jti}`, String(claims.exp)],
+  });
+  await db.execute({
+    sql: "DELETE FROM app_state WHERE key LIKE 'revoked:%' AND CAST(value AS INTEGER) < ?",
+    args: [Math.floor(Date.now() / 1000)],
+  });
+}
+
 export function endSession(req, res) {
   res.setHeader('Set-Cookie', [
     `${SESSION_COOKIE}=; ${cookieAttributes(req, 0)}`,
@@ -89,9 +106,12 @@ export function endSession(req, res) {
 export async function requireAuth(req, res, next) {
   const claims = verifySessionToken(readCookie(req, SESSION_COOKIE), await getSessionSecret());
   if (claims) {
-    const { rows } = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [claims.uid] });
-    const user = rows[0];
-    if (user && Number(user.sessionVersion || 1) === Number(claims.sv)) {
+    const { rows } = await db.execute({
+      sql: 'SELECT u.*, (SELECT 1 FROM app_state WHERE key = ?) AS revoked FROM users u WHERE u.id = ?',
+      args: [`revoked:${claims.jti || 'none'}`, claims.uid],
+    });
+    const { revoked, ...user } = rows[0] || {};
+    if (rows[0] && !revoked && Number(user.sessionVersion || 1) === Number(claims.sv)) {
       req.user = user;
       return next();
     }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db.js';
-import { startSession, endSession, requireAuth } from '../auth.js';
+import { startSession, endSession, requireAuth, revokeSession } from '../auth.js';
 import { HttpError, badRequest, conflict, clientIp, createRateLimiter } from '../http.js';
 import { DEFAULT_EXCHANGE_RATE, currencyCode, text, toPublicUser } from '../models.js';
 import {
@@ -143,7 +143,8 @@ authRouter.post('/auth/login', async (req, res) => {
   res.json({ user: toPublicUser(user) });
 });
 
-authRouter.post('/auth/logout', (req, res) => {
+authRouter.post('/auth/logout', async (req, res) => {
+  await revokeSession(req);
   endSession(req, res);
   res.json({ ok: true });
 });

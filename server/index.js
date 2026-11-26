@@ -23,6 +23,15 @@ app.use('/api', (_req, res, next) => {
   next();
 });
 
+// Defensa en profundidad contra CSRF: los cuerpos de formulario (text/plain, urlencoded, multipart) se rechazan.
+app.use('/api', (req, res, next) => {
+  const type = req.headers['content-type'];
+  if (type && !/^application\/json\b/i.test(type)) {
+    return res.status(415).json({ error: 'El contenido debe enviarse como application/json.' });
+  }
+  next();
+});
+
 app.use('/api', express.json({ limit: '15mb' }));
 
 // Garantiza el esquema antes de atender cualquier petición (1 consulta por arranque en frío).

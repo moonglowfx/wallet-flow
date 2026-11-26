@@ -12,9 +12,18 @@ export const badRequest = (message) => new HttpError(400, message);
 export const notFound = (message = 'Recurso no encontrado') => new HttpError(404, message);
 export const conflict = (message) => new HttpError(409, message);
 
+/**
+ * IP del cliente para los limitadores. `X-Forwarded-For` solo es fiable detrás de la infraestructura de Vercel
+ * (que lo sobrescribe); en cualquier otro entorno un cliente podría falsearlo para saltarse el límite.
+ */
 export function clientIp(req) {
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return forwarded || req.socket?.remoteAddress || 'unknown';
+  if (process.env.VERCEL) {
+    const trusted = String(req.headers['x-real-ip'] || req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || '')
+      .split(',')[0]
+      .trim();
+    if (trusted) return trusted;
+  }
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 /**

@@ -48,7 +48,7 @@ function sign(data, secret) {
 export function signSessionToken({ userId, sessionVersion }, secret, ttlSeconds = SESSION_TTL_SECONDS) {
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, sv: sessionVersion, iat: now, exp: now + ttlSeconds })
+    JSON.stringify({ uid: userId, sv: sessionVersion, jti: crypto.randomUUID(), iat: now, exp: now + ttlSeconds })
   ).toString('base64url');
   return `${payload}.${sign(payload, secret)}`;
 }

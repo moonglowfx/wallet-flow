@@ -8,6 +8,8 @@ import {
   insertStmt,
   num,
   roundMoney,
+  isRealISODate,
+  MAX_AMOUNT,
   safeRate,
   signedAccountDelta,
   text,
@@ -26,6 +28,12 @@ async function getOwnAccount(tx, accountId, userId) {
 }
 
 function validatedRow(body, userId) {
+  const rawAmount = Number(body?.amount);
+  const rawOriginal = body?.originalAmount === undefined ? rawAmount : Number(body.originalAmount);
+  if (Math.abs(rawAmount) > MAX_AMOUNT || Math.abs(rawOriginal) > MAX_AMOUNT) throw badRequest('El monto es demasiado grande.');
+  if (body?.date !== undefined && body.date !== null && body.date !== '' && !isRealISODate(String(body.date).slice(0, 10))) {
+    throw badRequest('La fecha no es válida.');
+  }
   const row = transactionRow(body, userId);
   if (!(row.amount > 0) || !(row.originalAmount > 0)) throw badRequest('El monto debe ser mayor a 0.');
   if (!row.accountId) throw badRequest('El movimiento debe estar vinculado a una cuenta.');
@@ -132,12 +140,16 @@ transactionsRouter.post('/transfers', async (req, res) => {
     throw badRequest('Debes seleccionar cuentas de origen y destino distintas.');
   }
   if (!Number.isFinite(amount) || amount <= 0) throw badRequest('El monto a transferir debe ser mayor a 0.');
+  if (amount > MAX_AMOUNT) throw badRequest('El monto es demasiado grande.');
+  if (body.date !== undefined && body.date !== null && body.date !== '' && !isRealISODate(String(body.date).slice(0, 10))) {
+    throw badRequest('La fecha no es válida.');
+  }
 
   const rate = safeRate(req.user.exchangeRate);
   const currency = currencyCode(body.currency);
   const usdAmount = currency === 'COP' ? roundMoney(amount / rate) : roundMoney(amount);
   const notes = text(body.notes, '', 1000);
-  const date = typeof body.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(body.date) ? body.date.slice(0, 10) : todayISO();
+  const date = typeof body.date === 'string' && isRealISODate(body.date.slice(0, 10)) ? body.date.slice(0, 10) : todayISO();
 
   const result = await withTransaction(async (tx) => {
     const fromAcc = await getOwnAccount(tx, fromAccountId, userId);

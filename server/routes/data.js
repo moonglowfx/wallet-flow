@@ -228,7 +228,10 @@ dataRouter.get('/database/info', async (req, res) => {
       .execute({ sql: `SELECT COUNT(*) AS c FROM ${table} WHERE userId = ?`, args: [req.user.id] })
       .then((r) => Number(r.rows[0]?.c || 0));
   const [accounts, transactions] = await Promise.all([count('accounts'), count('transactions')]);
-  res.json({ ...getDatabaseConnectionInfo(), records: { accounts, transactions } });
+  const info = getDatabaseConnectionInfo();
+  // El host/ruta de la base solo lo ve el administrador: el registro es abierto y no debe filtrarse infraestructura.
+  if (!req.user.isAdmin) delete info.clientUrl;
+  res.json({ ...info, records: { accounts, transactions } });
 });
 
 // Los respaldos contienen datos de TODOS los usuarios: exclusivos del administrador.

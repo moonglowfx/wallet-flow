@@ -37,9 +37,22 @@ export const currencyCode = (value, fallback = 'USD') => {
 export const roundMoney = (value, currency = 'USD') =>
   currency === 'COP' ? Math.round(num(value)) : Math.round(num(value) * 100) / 100;
 
+// Tope de cualquier monto (1e12): evita saldos corruptos por pérdida de precisión o Infinity (p. ej. 1e300).
+export const MAX_AMOUNT = 1_000_000_000_000;
+export const capAmount = (n) => Math.max(-MAX_AMOUNT, Math.min(MAX_AMOUNT, n));
+const capOrNull = (n) => (n === null ? null : capAmount(n));
+
+/** true solo para fechas de calendario reales con formato YYYY-MM-DD (rechaza 2026-99-99 o 2026-02-31). */
+export const isRealISODate = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+};
+
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 const isoDate = (value, fallback = todayISO()) =>
-  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : fallback;
+  typeof value === 'string' && isRealISODate(value.slice(0, 10)) ? value.slice(0, 10) : fallback;
 
 export const entityId = (value, prefix) => {
   const s = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
@@ -60,8 +73,8 @@ export function accountRow(input = {}, userId) {
     institution: text(input.institution, 'Entidad Financiera', 80),
     type: text(input.type, 'bank', 30),
     currency,
-    balance: roundMoney(input.balance, currency),
-    creditLimit: numOrNull(input.creditLimit),
+    balance: roundMoney(capAmount(num(input.balance)), currency),
+    creditLimit: capOrNull(numOrNull(input.creditLimit)),
     cutOffDay: numOrNull(input.cutOffDay),
     paymentDueDay: numOrNull(input.paymentDueDay),
     accountNumber: text(input.accountNumber, '•••• 0000', 40),
@@ -72,13 +85,13 @@ export function accountRow(input = {}, userId) {
 }
 
 export function transactionRow(input = {}, userId) {
-  const amount = num(input.amount);
+  const amount = capAmount(num(input.amount));
   return {
     id: entityId(input.id, 'tx'),
     title: text(input.title, 'Movimiento', 160),
     amount,
     currency: currencyCode(input.currency),
-    originalAmount: num(input.originalAmount, amount),
+    originalAmount: capAmount(num(input.originalAmount, amount)),
     type: input.type === 'income' ? 'income' : 'expense',
     category: text(input.category, 'Otros', 80),
     accountId: text(input.accountId, '', 128),
@@ -94,7 +107,7 @@ export function subscriptionRow(input = {}, userId) {
     id: entityId(input.id, 'sub'),
     name: text(input.name, 'Suscripción', 80),
     category: text(input.category, 'Servicios', 80),
-    amount: Math.max(0, num(input.amount)),
+    amount: Math.min(MAX_AMOUNT, Math.max(0, num(input.amount))),
     currency: currencyCode(input.currency),
     billingDay: intInRange(input.billingDay, 1, 31, 1),
     accountId: text(input.accountId, '', 128),
@@ -113,10 +126,10 @@ export function debtRow(input = {}, userId) {
     counterparty: text(input.counterparty, 'Entidad', 120),
     category: text(input.category, 'Préstamo', 80),
     currency: currencyCode(input.currency),
-    totalAmount: Math.max(0, num(input.totalAmount)),
-    paidAmount: Math.max(0, num(input.paidAmount)),
+    totalAmount: Math.min(MAX_AMOUNT, Math.max(0, num(input.totalAmount))),
+    paidAmount: Math.min(MAX_AMOUNT, Math.max(0, num(input.paidAmount))),
     interestRate: num(input.interestRate),
-    minimumMonthlyPayment: Math.max(0, num(input.minimumMonthlyPayment)),
+    minimumMonthlyPayment: Math.min(MAX_AMOUNT, Math.max(0, num(input.minimumMonthlyPayment))),
     dueDate: isoDate(input.dueDate, '2027-12-31'),
     userId,
   };
@@ -126,7 +139,7 @@ export function debtPaymentRow(input = {}, debtId, userId, fallbackCurrency = 'U
   return {
     id: entityId(input.id, 'pay'),
     debtId,
-    amount: Math.max(0, num(input.amount)),
+    amount: Math.min(MAX_AMOUNT, Math.max(0, num(input.amount))),
     currency: currencyCode(input.currency, fallbackCurrency),
     date: isoDate(input.date),
     note: text(input.note, 'Abono', 300),
