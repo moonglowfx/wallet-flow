@@ -32,8 +32,9 @@ function waitForStyles() {
       'wf-css',
       () => {
         clearTimeout(timer);
-        // Dos fotogramas: la hoja ya pasó de `preload` a `stylesheet` y quedó aplicada antes de montar.
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
+        // Sin requestAnimationFrame: con la pestaña o la app en segundo plano no corre y React no montaría.
+        // La capa de precarga (estilos en línea, pantalla completa) tapa cualquier fotograma intermedio.
+        setTimeout(resolve, 0);
       },
       { once: true }
     );

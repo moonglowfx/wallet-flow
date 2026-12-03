@@ -316,9 +316,8 @@ export function App() {
     preloaderGoneRef.current = true;
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
     const limit = new Promise((resolve) => setTimeout(resolve, FONT_WAIT_LIMIT_MS));
-    Promise.race([fontsReady, limit]).then(() =>
-      requestAnimationFrame(() => window.__wfHidePreloader?.())
-    );
+    // Sin requestAnimationFrame: en segundo plano no corre y la precarga se quedaría encima al volver.
+    Promise.race([fontsReady, limit]).then(() => window.__wfHidePreloader?.());
   }, [authStatus, bootSettled]);
 
   // Sincronización al volver a la pestaña o recuperar la conexión (multi-dispositivo)
