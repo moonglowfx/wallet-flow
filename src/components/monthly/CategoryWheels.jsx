@@ -238,21 +238,30 @@ const TrendBars = ({ points, color, currency, exchangeRate }) => {
 /** Hoja de detalle de una categoría: tendencia, conceptos principales y movimientos del mes. */
 const CategorySheet = ({ row, kind, total, monthKey, trend, currency, exchangeRate, accounts, onClose, onEdit }) => {
   const closeRef = useRef(null);
+  const sheetRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const meta = getCategoryMeta(row.category);
   const Icon = meta.icon;
   const share = total > 0 ? row.amount / total : 0;
 
+  // Solo al montar/desmontar: el padre pasa onClose en línea y re-ejecutar el efecto robaría el foco en cada render.
   useEffect(() => {
+    const opener = document.activeElement;
     closeRef.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && onCloseRef.current();
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
+      // Devuelve el foco a la tarjeta que abrió el detalle, salvo que otro diálogo (p. ej. editar) ya lo tenga.
+      const active = document.activeElement;
+      const focusIsFree = !active || active === document.body || sheetRef.current?.contains(active);
+      if (focusIsFree && opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   const concepts = useMemo(() => {
     const map = new Map();
@@ -280,6 +289,7 @@ const CategorySheet = ({ row, kind, total, monthKey, trend, currency, exchangeRa
       animate={{ backgroundColor: 'rgba(0,0,0,0.72)' }}
       exit={{ backgroundColor: 'rgba(0,0,0,0)' }}
       transition={{ duration: 0.2 }}
+      ref={sheetRef}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       role="dialog"
       aria-modal="true"

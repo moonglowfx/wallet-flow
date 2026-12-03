@@ -57,9 +57,17 @@ const accountStyle = (acc) => ACCOUNT_STYLE[acc?.type] || ACCOUNT_STYLE.bank;
 /** Selector de cuenta en lo alto de la vista: todo lo de abajo (meses, totales, ruedas y lista) responde a él. */
 const AccountRail = ({ accounts, selectedId, onSelect, spentByAccount, monthKey, currency, exchangeRate }) => {
   const railRef = useRef(null);
+  const railMountedRef = useRef(false);
   useEffect(() => {
-    const el = railRef.current?.querySelector('[data-active="true"]');
-    el?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    // Centra la cuenta elegida moviendo SOLO el carril (scrollIntoView también movía la página y, al montar
+    // durante la animación de entrada, se cancelaba y la cuenta quedaba fuera de vista en móvil).
+    const rail = railRef.current;
+    const el = rail?.querySelector('[data-active="true"]');
+    if (!rail || !el) return;
+    const behavior = railMountedRef.current ? 'smooth' : 'auto';
+    railMountedRef.current = true;
+    const left = el.offsetLeft - rail.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2;
+    rail.scrollTo({ left: Math.max(0, left), behavior });
   }, [selectedId]);
 
   const allSpent = Object.values(spentByAccount).reduce((sum, v) => sum + v, 0);
