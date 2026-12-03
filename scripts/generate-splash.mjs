@@ -11,8 +11,9 @@ const outDir = path.join(root, 'public', 'splash');
 
 // [ancho CSS, alto CSS, factor de píxeles]
 const DEVICES = [
-  [440, 956, 3], // 16 Pro Max
-  [402, 874, 3], // 16 Pro
+  [440, 956, 3], // 16 Pro Max, 17 Pro Max
+  [420, 912, 3], // iPhone Air
+  [402, 874, 3], // 16 Pro, 17, 17 Pro
   [430, 932, 3], // 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus
   [393, 852, 3], // 14 Pro, 15, 15 Pro, 16
   [428, 926, 3], // 12/13 Pro Max, 14 Plus

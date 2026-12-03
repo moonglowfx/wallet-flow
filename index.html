@@ -1,7 +1,59 @@
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es" class="dark" style="background-color:#09080E;color-scheme:dark">
   <head>
     <meta charset="UTF-8" />
+    <!-- Lo primero que se pinta: fondo oscuro de la marca. Va antes de cualquier recurso externo. -->
+    <style>
+      html, body { margin: 0; background: #09080E; color-scheme: dark; }
+      #wf-preloader {
+        position: fixed; inset: 0; z-index: 2147483000;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+        padding: 0 24px; text-align: center; user-select: none; -webkit-user-select: none;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.16) 0%, transparent 55%),
+          radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.10) 0%, transparent 42%),
+          radial-gradient(circle at 88% 92%, rgba(217, 70, 239, 0.08) 0%, transparent 40%),
+          #09080E;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.45s;
+      }
+      #wf-preloader.wf-out { opacity: 0; visibility: hidden; pointer-events: none; }
+      #wf-preloader.wf-out .wf-tile { transform: scale(1.12); }
+      .wf-tile {
+        width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #9333ea, #c026d3); border: 1px solid rgba(255, 255, 255, 0.2);
+        animation: wf-pulse 1.8s infinite ease-in-out, wf-glow 2.4s infinite ease-in-out;
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .wf-text { position: relative; }
+      .wf-brand { font-weight: 800; font-size: 17px; line-height: 21px; letter-spacing: -0.02em; color: #ffffff; }
+      .wf-status { margin-top: 6px; font-size: 12px; line-height: 14px; color: #a1a1aa; transition: opacity 0.2s; }
+      /* La barra va fuera del flujo para que el logo quede en el mismo sitio que en la pantalla de arranque de iOS. */
+      .wf-bar {
+        position: absolute; left: 50%; top: calc(100% + 18px); width: 132px; height: 3px; margin-left: -66px;
+        border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+      }
+      .wf-bar::after {
+        content: ''; position: absolute; inset: 0; width: 40%; border-radius: inherit;
+        background: linear-gradient(90deg, transparent, #c084fc, #e879f9, transparent);
+        animation: wf-slide 1.25s infinite cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .wf-retry {
+        display: none; margin: 34px auto 0; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px; background: linear-gradient(135deg, #9333ea, #c026d3); color: #fff; font-weight: 700;
+        font-size: 14px; font-family: inherit; cursor: pointer;
+      }
+      @keyframes wf-pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+      @keyframes wf-glow {
+        0%, 100% { filter: drop-shadow(0 0 15px rgba(168, 85, 247, 0.4)); }
+        50% { filter: drop-shadow(0 0 30px rgba(168, 85, 247, 0.8)); }
+      }
+      @keyframes wf-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .wf-tile, .wf-bar::after { animation: none; }
+        #wf-preloader, .wf-tile { transition-duration: 0.01s; }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#09080E" />
     <meta name="color-scheme" content="dark" />
@@ -15,6 +67,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Pantalla de arranque de iOS: sin estas imágenes el iPhone muestra un fondo BLANCO al abrir la app instalada. -->
     <link rel="apple-touch-startup-image" href="/splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="/splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="/splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="/splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
@@ -31,52 +84,55 @@
     <!-- Fuente no bloqueante: una hoja de estilos externa normal detiene TODO el pintado hasta descargarse (pantalla en blanco). -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
-    <style>
-      html, body { margin: 0; background: #09080E; color-scheme: dark; }
-      @keyframes wf-pulse {
-        0%, 100% { transform: scale(1); opacity: 0.9; }
-        50% { transform: scale(1.06); opacity: 1; }
-      }
-      @keyframes wf-glow {
-        0%, 100% { filter: drop-shadow(0 0 15px rgba(168,85,247,0.4)); }
-        50% { filter: drop-shadow(0 0 30px rgba(168,85,247,0.8)); }
-      }
-    </style>
+    <!-- La hoja de estilos de la app la inyecta Vite al compilar y el plugin `nonBlockingCss` la vuelve no bloqueante:
+         primero se pinta la precarga oscura, después llegan los estilos y solo entonces arranca React. -->
   </head>
   <body class="bg-[#0F0F13] text-white antialiased selection:bg-purple-500/30 selection:text-purple-200">
-    <div id="root">
-      <!-- Pantalla de espera instantánea: se pinta con el HTML, antes de descargar el JS (React la reemplaza por una idéntica). -->
-      <div style="min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 0 24px; text-align: center; background-color: #09080E; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
-        <div style="width: 60px; height: 60px; border-radius: 20px; background: linear-gradient(135deg, #9333ea, #c026d3); display: flex; align-items: center; justify-content: center; animation: wf-pulse 1.8s infinite ease-in-out, wf-glow 2.4s infinite ease-in-out; border: 1px solid rgba(255,255,255,0.2);">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-          </svg>
-        </div>
-        <div>
-          <div style="font-weight: 800; font-size: 17px; letter-spacing: -0.02em; color: #ffffff;">WALLET FLOW</div>
-          <div id="wf-status" style="margin-top: 6px; font-size: 12px; color: #a1a1aa;" role="status">Cargando tu bóveda financiera…</div>
-          <button id="wf-retry" type="button" onclick="location.reload()" style="display: none; margin-top: 16px; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; background: linear-gradient(135deg, #9333ea, #c026d3); color: #fff; font-weight: 700; font-size: 14px; font-family: inherit;">Reintentar</button>
-        </div>
+    <!-- Precarga: capa fija fuera de React. Se pinta con el HTML y se queda encima hasta que hay estilos, fuentes,
+         sesión y datos; entonces se desvanece sobre la app ya montada (sin parpadeos ni saltos). -->
+    <div id="wf-preloader" aria-busy="true">
+      <div class="wf-tile">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </svg>
+      </div>
+      <div class="wf-text">
+        <div class="wf-brand">WALLET FLOW</div>
+        <div id="wf-status" class="wf-status" role="status">Preparando tu bóveda financiera…</div>
+        <div class="wf-bar" aria-hidden="true"></div>
+        <button id="wf-retry" class="wf-retry" type="button" onclick="location.reload()">Reintentar</button>
       </div>
     </div>
-    <!-- Vigilante de arranque: si el JS no carga (red lenta, caché vieja, bloqueo) se avisa y se ofrece reintentar, nunca una pantalla muda. -->
+    <div id="root"></div>
+    <!-- Vigilante de arranque y API de la precarga (la usan main.jsx y App.jsx). -->
     <script>
       (function () {
         var failed = false;
+        var el = document.getElementById('wf-preloader');
+        window.__wfPreloaderStatus = function (text) {
+          var status = document.getElementById('wf-status');
+          if (status && !failed && text) status.textContent = text;
+        };
+        window.__wfHidePreloader = function () {
+          if (!el || el.classList.contains('wf-out')) return;
+          el.classList.add('wf-out');
+          el.setAttribute('aria-busy', 'false');
+          setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 600);
+        };
         function fail(message, soft) {
           if (window.__wfBooted || (soft && failed)) return; // el aviso por tiempo no pisa un error más concreto
           failed = true;
           var status = document.getElementById('wf-status');
           var retry = document.getElementById('wf-retry');
           if (status) status.textContent = message;
-          if (retry) retry.style.display = 'inline-block';
+          if (retry) retry.style.display = 'block';
         }
         window.addEventListener('error', function (event) {
-          var el = event.target;
-          if (el && el.tagName === 'SCRIPT') fail('No pudimos cargar la aplicación. Revisa tu conexión.');
+          var target = event.target;
+          if (target && target.tagName === 'SCRIPT') fail('No pudimos cargar la aplicación. Revisa tu conexión.');
         }, true);
-        setTimeout(function () { fail('La carga está tardando más de lo normal…', true); }, 10000);
+        setTimeout(function () { fail('La carga está tardando más de lo normal…', true); }, 12000);
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>

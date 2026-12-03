@@ -16,16 +16,42 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>
-);
+const CSS_WAIT_LIMIT_MS = 8000;
 
-// Avisa al vigilante del index.html de que la app arrancó.
-window.__wfBooted = true;
+/**
+ * Orden de arranque: 1) la precarga oscura ya está pintada por el HTML, 2) se esperan los estilos de la app
+ * (en producción llegan sin bloquear el pintado), 3) se monta React debajo de la precarga, que App.jsx
+ * retira cuando la sesión y los datos están listos.
+ */
+function waitForStyles() {
+  const link = document.querySelector('link[data-wf-css]');
+  if (!link || window.__wfCssDone) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, CSS_WAIT_LIMIT_MS);
+    window.addEventListener(
+      'wf-css',
+      () => {
+        clearTimeout(timer);
+        // Dos fotogramas: la hoja ya pasó de `preload` a `stylesheet` y quedó aplicada antes de montar.
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      },
+      { once: true }
+    );
+  });
+}
+
+waitForStyles().then(() => {
+  window.__wfPreloaderStatus?.('Verificando tu sesión…');
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </React.StrictMode>
+  );
+  // Avisa al vigilante del index.html de que la app arrancó.
+  window.__wfBooted = true;
+});
 // El guardián de recarga se libera pasado un rato estable: así nunca hay un bucle de recargas si el chunk falta de verdad.
 setTimeout(() => {
   try {

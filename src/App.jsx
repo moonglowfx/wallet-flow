@@ -95,6 +95,8 @@ function applyTxEffects(accounts, effects, rate) {
 }
 
 const SLOW_LOAD_HINT_MS = 4000;
+const PRELOADER_CACHE_WAIT_MS = 2500;
+const FONT_WAIT_LIMIT_MS = 1200;
 
 const SplashScreen = ({ message }) => {
   // Si el servidor tarda (arranque en frío) se avisa, en lugar de dejar una pantalla muda
@@ -272,22 +274,52 @@ export function App() {
     };
   }, [resetSession, scheduleResync, showToast]);
 
-  // Arranque: valida la cookie de sesión y carga los datos (la UI ya muestra la caché si existía)
+  // Arranque: valida la cookie de sesión y carga los datos debajo de la precarga oscura
+  const [bootSettled, setBootSettled] = useState(false);
   useEffect(() => {
     let cancelled = false;
     if (authStatus === 'guest') return undefined;
-    refresh({ force: true }).catch(() => {
-      if (cancelled) return;
-      if (boot?.snapshot) showToast('Sin conexión: mostrando tus últimos datos guardados');
-      else setAuthStatus('offline');
-    });
+    window.__wfPreloaderStatus?.('Sincronizando tus cuentas…');
+    // Con datos guardados en el dispositivo no se espera de más a una red lenta: se abre con la caché.
+    const cacheTimer = boot?.snapshot ? setTimeout(() => setBootSettled(true), PRELOADER_CACHE_WAIT_MS) : null;
+    const slowTimer = setTimeout(
+      () => window.__wfPreloaderStatus?.('Conectando con tu bóveda… la primera carga puede tardar unos segundos'),
+      SLOW_LOAD_HINT_MS
+    );
+    refresh({ force: true })
+      .catch(() => {
+        if (cancelled) return;
+        if (boot?.snapshot) showToast('Sin conexión: mostrando tus últimos datos guardados');
+        else setAuthStatus('offline');
+      })
+      .finally(() => {
+        clearTimeout(slowTimer);
+        if (!cancelled) setBootSettled(true);
+      });
     return () => {
       cancelled = true;
+      clearTimeout(cacheTimer);
+      clearTimeout(slowTimer);
       clearTimeout(toastTimerRef.current);
       clearTimeout(resyncTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Retira la precarga del index.html cuando hay algo definitivo que enseñar (login, datos o aviso sin conexión)
+  const preloaderGoneRef = useRef(false);
+  useEffect(() => {
+    if (preloaderGoneRef.current) return;
+    const ready =
+      authStatus === 'guest' || authStatus === 'offline' || (authStatus === 'authed' && bootSettled);
+    if (!ready) return;
+    preloaderGoneRef.current = true;
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    const limit = new Promise((resolve) => setTimeout(resolve, FONT_WAIT_LIMIT_MS));
+    Promise.race([fontsReady, limit]).then(() =>
+      requestAnimationFrame(() => window.__wfHidePreloader?.())
+    );
+  }, [authStatus, bootSettled]);
 
   // Sincronización al volver a la pestaña o recuperar la conexión (multi-dispositivo)
   useEffect(() => {
@@ -753,6 +785,7 @@ export function App() {
         isOpen={isTransactionModalOpen}
         onClose={handleCloseTransactionModal}
         accounts={accounts}
+        transactions={transactions}
         currency={currency}
         exchangeRate={exchangeRate}
         onSaveTransaction={handleSaveTransaction}

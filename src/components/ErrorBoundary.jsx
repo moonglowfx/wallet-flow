@@ -18,6 +18,8 @@ export class ErrorBoundary extends React.Component {
   componentDidCatch(error, info) {
     // Solo consola: nada del estado financiero se envía a ningún sitio.
     console.error('[Wallet Flow] Error de interfaz:', error, info?.componentStack);
+    // La precarga no puede tapar el aviso de error.
+    window.__wfHidePreloader?.();
   }
 
   render() {
