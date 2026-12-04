@@ -369,7 +369,7 @@ export const DashboardView = ({
           </span>
           <button
             onClick={() => onNavigateTab('accounts')}
-            className="text-purple-300 hover:text-purple-100 flex items-center gap-1 font-semibold group cursor-pointer"
+            className="touch-hit text-purple-300 hover:text-purple-100 flex items-center gap-1 font-semibold group cursor-pointer"
           >
             <span>Ver Bóveda y Libro Completo</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

@@ -211,7 +211,7 @@ export const CommitmentsView = ({
             <button
               type="button"
               onClick={toggleGlobalAutoCharge}
-              className={`px-2.5 py-1 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+              className={`touch-hit min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
                 isAutoChargeGlobal
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 shadow-sm'
                   : 'bg-zinc-800 text-zinc-400 border-white/10'
@@ -248,7 +248,7 @@ export const CommitmentsView = ({
                   onExecuteDueSubscriptions(undefined, undefined, undefined, true);
                 }
               }}
-              className={`px-3.5 py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 ${
+              className={`touch-hit min-h-[36px] px-3.5 py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 ${
                 pendingDueSubs.length > 0
                   ? 'liquid-button-primary shadow-neon-purple text-white'
                   : 'bg-white/5 text-zinc-400 border border-white/10 hover:text-white'

@@ -511,7 +511,7 @@ export const MonthlyExpensesView = ({
                         <button
                           type="button"
                           onClick={() => selectSubTab('categories')}
-                          className="shrink-0 text-purple-300 hover:text-white font-bold underline-offset-2 hover:underline cursor-pointer"
+                          className="touch-hit shrink-0 text-purple-300 hover:text-white font-bold underline-offset-2 hover:underline cursor-pointer"
                         >
                           Ver ruedas
                         </button>

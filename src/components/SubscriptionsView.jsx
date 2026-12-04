@@ -339,7 +339,7 @@ export const SubscriptionsView = ({
                       type="button"
                       onClick={() => openEditSub(sub)}
                       title="Editar suscripción"
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-zinc-400 hover:text-purple-200 border border-white/10 transition-all cursor-pointer"
+                      className="touch-hit p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-zinc-400 hover:text-purple-200 border border-white/10 transition-all cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>

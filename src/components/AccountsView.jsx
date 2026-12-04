@@ -426,7 +426,7 @@ export const AccountsView = ({
                     <button
                       type="button"
                       onClick={(e) => openEditAccountModal(acc, e)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-zinc-400 hover:text-purple-200 border border-white/10 hover:border-purple-400/40 transition-colors cursor-pointer"
+                      className="touch-hit p-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-zinc-400 hover:text-purple-200 border border-white/10 hover:border-purple-400/40 transition-colors cursor-pointer"
                       title="Editar cuenta"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -730,7 +730,7 @@ export const AccountsView = ({
                           e.stopPropagation();
                           onEditTransaction && onEditTransaction(tx);
                         }}
-                        className="p-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 hover:text-white border border-purple-500/30 hover:border-purple-400 transition-all cursor-pointer active:scale-95 shadow-sm"
+                        className="touch-hit p-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 hover:text-white border border-purple-500/30 hover:border-purple-400 transition-all cursor-pointer active:scale-95 shadow-sm"
                         title="Editar movimiento"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -744,7 +744,7 @@ export const AccountsView = ({
                               onDeleteTransaction(tx.id);
                             }
                           }}
-                          className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 hover:text-rose-200 border border-rose-500/30 hover:border-rose-400 transition-all cursor-pointer active:scale-95 shadow-sm"
+                          className="touch-hit p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 hover:text-rose-200 border border-rose-500/30 hover:border-rose-400 transition-all cursor-pointer active:scale-95 shadow-sm"
                           title="Eliminar movimiento"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

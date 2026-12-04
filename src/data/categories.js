@@ -75,5 +75,18 @@ export function withAlpha(hex, alpha) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+// Nombre corto para mosaicos estrechos (80 px en un teléfono de 375). El nombre completo va siempre en
+// aria-label/title y en el resumen de la categoría elegida. Solo se acortan los que no caben en dos líneas.
+const SHORT = {
+  'Entretenimiento & Gaming': 'Gaming & ocio',
+  'Transferencias & Cambio': 'Transferir',
+  'Devoluciones / Reembolsos': 'Reembolsos',
+  'Suscripciones & Fijos': 'Suscripciones',
+};
+
+export function getCategoryShort(name) {
+  return SHORT[name] || name || 'Otros';
+}
+
 export const OTHER_BUCKET = 'Otras categorías';
 export const OTHER_BUCKET_COLOR = '#52525B';

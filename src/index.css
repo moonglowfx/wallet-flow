@@ -32,11 +32,48 @@
 
   /* Prevent iOS Safari auto-zoom on inputs & respect safe-area insets */
   @media (max-width: 640px) {
-    input,
+    input:not(.input-hero),
     select,
     textarea {
       font-size: 16px !important;
     }
+  }
+
+  /* iOS Safari: el <input type="date"> nativo ignora width:100% (toma el ancho de su contenido), centra el
+     valor y se sale del contenedor; eso desplazaba la hoja de «Registrar movimiento» hacia los lados. */
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+  }
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+/* Hoja de movimiento: solo se desplaza en vertical; nada interno puede arrastrarla hacia los lados */
+.tx-scroll {
+  touch-action: pan-y;
+}
+
+/* Botones de icono y enlaces pequeños: en pantallas táctiles el área de toque crece a ≥44 px sin mover el diseño */
+.touch-hit {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .touch-hit::before {
+    content: '';
+    position: absolute;
+    inset: -8px -6px;
   }
 }
 
